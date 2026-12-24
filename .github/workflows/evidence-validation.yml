@@ -86,7 +86,7 @@ jobs:
         with:
           repository: cyrillofrancisco30-lgtm/xa-trust-aep-verifier
           path: aep-verifier
-          ref: c17c4fb0b09a12f67d74a7dec908d613fd5e1d5c
+          ref: 1ae0581d1823c31693c19f423ea360edccea408d
 
       - name: Verify AEP evidence
         run: |
