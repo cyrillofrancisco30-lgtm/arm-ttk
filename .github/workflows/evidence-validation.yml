@@ -93,6 +93,12 @@ jobs:
           pip install -r aep-verifier/requirements.txt
           cd aep-verifier && python verify_aep.py verify
 
+      - name: Verify Ed25519 signatures
+        run: |
+          cd aep-verifier
+          python verify_signature.py ../evidence/manifest.json ../evidence/manifest.sig
+          python verify_signature.py ../xa-trust-verifier/evidence_aep.json ../evidence/evidence_aep.sig
+
       - name: Upload validated graph
         uses: actions/upload-artifact@v4
         with:
