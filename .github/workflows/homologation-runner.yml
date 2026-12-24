@@ -73,7 +73,7 @@ jobs:
 
       - name: Homologar XA-TRUST Total (AEP)
         run: |
-          pip install -q rfc8785
+          pip install -q rfc8785==0.1.4
           cd xa-trust-verifier
           python verify_aep.py generate
           echo "XA_TRUST_TOTAL=VERIFIED"
