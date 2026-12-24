@@ -67,7 +67,9 @@ jobs:
       - name: Verify AEP evidence
         run: |
           ls -R xa-trust-verifier
-          python aep-verifier/xa_trust_verifier.py verify xa-trust-verifier/evidence_aep.json
+          cp xa-trust-verifier/evidence_aep.json aep-verifier/evidence_aep.json
+          pip install -r aep-verifier/requirements.txt
+          cd aep-verifier && python verify_aep.py verify
 
       - name: Upload validated graph
         uses: actions/upload-artifact@v4
