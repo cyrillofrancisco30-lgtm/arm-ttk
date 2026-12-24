@@ -58,3 +58,23 @@ jobs:
             exit 1
           fi
           python -m ci.validate_evidence --ruid "$RUID" --expected-commit "$EXPECTED_COMMIT" --expected-run-id "$EXPECTED_RUN_ID" --expected-repository "$EXPECTED_REPOSITORY" --expected-workflow "$EXPECTED_WORKFLOW" --manifest evidence/manifest.json --output evidence/validated-graph.json
+      - name: Checkout AEP verifier
+        uses: actions/checkout@v4
+        with:
+          repository: cyrillofrancisco30-lgtm/xa-trust-aep-verifier
+          path: aep-verifier
+
+      - name: Verify AEP evidence
+        run: |
+          ls -R xa-trust-verifier
+          python aep-verifier/xa_trust_verifier.py verify xa-trust-verifier/evidence_aep.json
+
+      - name: Upload validated graph
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-evidence
+          path: |
+            evidence/validated-graph.json
+            xa-trust-verifier/evidence_aep.json
+          if-no-files-found: error
+          retention-days: 30
