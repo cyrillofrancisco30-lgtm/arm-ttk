@@ -68,7 +68,7 @@ jobs:
       - name: Checkout XA-TRUST Verifier (Opção A)
         uses: actions/checkout@v4
         with:
-          repository: cyrillofrancisco30-lgtm/xa-trust-verifier
+          repository: cyrillofrancisco30-lgtm/xa-trust-aep-verifier
           path: xa-trust-verifier
 
       - name: Homologar XA-TRUST Total (AEP)
