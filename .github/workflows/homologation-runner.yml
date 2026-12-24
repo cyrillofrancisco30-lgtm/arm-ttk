@@ -69,6 +69,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: cyrillofrancisco30-lgtm/xa-trust-aep-verifier
+          ref: c17c4fb0b09a12f67d74a7dec908d613fd5e1d5c
           path: xa-trust-verifier
 
       - name: Homologar XA-TRUST Total (AEP)
