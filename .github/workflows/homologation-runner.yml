@@ -78,6 +78,11 @@ jobs:
           python verify_aep.py generate
           echo "XA_TRUST_TOTAL=VERIFIED"
 
+      - name: Sign evidence (Ed25519)
+        env:
+          XA_SIGNING_KEY: ${{ secrets.XA_SIGNING_KEY }}
+        run: python ci/sign_evidence.py
+
       - name: Upload evidence artifact
         uses: actions/upload-artifact@v4
         with:
