@@ -46,6 +46,9 @@ jobs:
         env:
           RUID: ${{ github.event_name == 'workflow_dispatch' && inputs.ruid || github.event.workflow_run.id }}
           EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+          EXPECTED_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || '' }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_WORKFLOW: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name || '' }}
         run: |
           echo "RUID=$RUID"
           echo "EXPECTED_COMMIT=$EXPECTED_COMMIT"
@@ -54,4 +57,4 @@ jobs:
             ls -R evidence || true
             exit 1
           fi
-          python -m ci.validate_evidence --ruid "$RUID" --expected-commit "$EXPECTED_COMMIT" --manifest evidence/manifest.json --output evidence/validated-graph.json
+          python -m ci.validate_evidence --ruid "$RUID" --expected-commit "$EXPECTED_COMMIT" --expected-run-id "$EXPECTED_RUN_ID" --expected-repository "$EXPECTED_REPOSITORY" --expected-workflow "$EXPECTED_WORKFLOW" --manifest evidence/manifest.json --output evidence/validated-graph.json
