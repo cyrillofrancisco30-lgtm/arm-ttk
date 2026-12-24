@@ -18,6 +18,7 @@ permissions:
   contents: read
   actions: read
   id-token: write
+  attestations: write
 
 jobs:
   validate:
@@ -99,6 +100,13 @@ jobs:
           cd aep-verifier
           python verify_signature.py ../evidence/manifest.json ../evidence/manifest.sig
           python verify_signature.py ../xa-trust-verifier/evidence_aep.json ../evidence/evidence_aep.sig
+
+      - name: Attest validated evidence
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            evidence/validated-graph.json
+            xa-trust-verifier/evidence_aep.json
 
       - name: Upload validated graph
         uses: actions/upload-artifact@v4
