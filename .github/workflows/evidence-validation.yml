@@ -3,9 +3,13 @@ name: Evidence validation
 on:
   workflow_dispatch:
     inputs:
-      ruid:
-        description: Run unique ID
+      producer_run_id:
+        description: Producer run ID to validate
         required: true
+      ruid:
+        description: RUID inside manifest, defaults to producer run ID
+        required: false
+        default: ""
   workflow_run:
     workflows: ["Homologation runner"]
     types: [completed]
@@ -17,6 +21,7 @@ permissions:
 
 jobs:
   validate:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,25 +35,41 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
+        run: pip install -r ci/requirements.txt
+
+      - name: Resolve producer run
+        id: producer
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          pip install -r ci/requirements.txt
+          gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.producer_run_id }}" > producer.json
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open("producer.json"))
+          assert d["name"] == "Homologation runner", d["name"]
+          assert d["conclusion"] == "success", d["conclusion"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"head_sha={d['head_sha']}\n")
+              f.write(f"name={d['name']}\n")
+          print("producer OK", d["id"], d["head_sha"])
+          PY
 
       - name: Download evidence artifact
-        if: ${{ github.event_name == 'workflow_run' }}
         uses: actions/download-artifact@v4
         with:
           name: evidence
           path: .
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.producer_run_id || github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Validate evidence
         env:
-          RUID: ${{ github.event_name == 'workflow_dispatch' && inputs.ruid || github.event.workflow_run.id }}
-          EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
-          EXPECTED_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || '' }}
+          RUID: ${{ github.event_name == 'workflow_dispatch' && (inputs.ruid != '' && inputs.ruid || inputs.producer_run_id) || github.event.workflow_run.id }}
+          EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && steps.producer.outputs.head_sha || github.event.workflow_run.head_sha }}
+          EXPECTED_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.producer_run_id || github.event.workflow_run.id }}
           EXPECTED_REPOSITORY: ${{ github.repository }}
-          EXPECTED_WORKFLOW: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name || '' }}
+          EXPECTED_WORKFLOW: ${{ github.event_name == 'workflow_dispatch' && steps.producer.outputs.name || github.event.workflow_run.name }}
         run: |
           echo "RUID=$RUID"
           echo "EXPECTED_COMMIT=$EXPECTED_COMMIT"
@@ -58,6 +79,7 @@ jobs:
             exit 1
           fi
           python -m ci.validate_evidence --ruid "$RUID" --expected-commit "$EXPECTED_COMMIT" --expected-run-id "$EXPECTED_RUN_ID" --expected-repository "$EXPECTED_REPOSITORY" --expected-workflow "$EXPECTED_WORKFLOW" --manifest evidence/manifest.json --output evidence/validated-graph.json
+
       - name: Checkout AEP verifier
         uses: actions/checkout@v4
         with:
