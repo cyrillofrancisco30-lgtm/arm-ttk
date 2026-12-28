@@ -1,3 +1,9 @@
+# Comece aqui: [confira a prova voce mesmo](VERIFICAR.md)
+
+Rode python3 verify.py e veja VALIDA ou REJEITADA, sem confiar em ninguem.
+
+---
+
  XA_TRUST_GITHUB_API_HOMOLOGATION_BATCH_2/
 ├── manifest.yaml
 ├── endpoint_catalog.json
