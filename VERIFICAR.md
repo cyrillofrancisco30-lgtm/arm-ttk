@@ -19,12 +19,13 @@ computador diz se a prova e verdadeira ou se foi alterada.
 
 ## Como conferir
 
-Precisa de Python 3, Git e GitHub CLI (gh) logado na sua conta.
+Precisa de Python 3 e Git. Nao precisa de conta no GitHub.
 Se a pasta arm-ttk ja existir, nao clone de novo: entre nela.
 
     git clone https://github.com/cyrillofrancisco30-lgtm/arm-ttk
     cd arm-ttk
-    gh run download 52241387103 --repo cyrillofrancisco30-lgtm/arm-ttk -D ./xa-evidence
+    curl -L -o xa-evidence.zip https://github.com/cyrillofrancisco30-lgtm/arm-ttk/releases/download/evidence-v1/xa-evidence.zip
+    python3 -c "import zipfile; zipfile.ZipFile('xa-evidence.zip').extractall('.')"
     pip install cryptography
     python3 verify.py
 
