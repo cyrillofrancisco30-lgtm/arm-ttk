@@ -606,3 +606,71 @@ XA_TRUST_GITHUB_API_HOMOLOGATION_BATCH_2/
 
 
 
+
+## Verificação pública da evidência (Ed25519)
+
+Cada execução do workflow `homologation-runner` publica um artefato
+`evidence` com `manifest.json`, `evidence_aep.json` e as assinaturas
+`manifest.sig` e `evidence_aep.sig`.
+
+As assinaturas são Ed25519 sobre a mensagem
+`XA-TRUST-EVIDENCE-v1`, seguida de quebra de linha, do nome do
+arquivo, de outra quebra de linha e dos bytes do arquivo.
+
+A chave pública está versionada neste repositório em
+`keys/ci_ed25519.pub` (32 bytes em hexadecimal). A chave privada
+existe apenas como secret do GitHub Actions e nunca é publicada.
+
+### Como verificar
+
+Requer Python 3, o pacote `cryptography`
+(`pip install cryptography`) e o GitHub CLI (`gh`) autenticado.
+
+1. Clone este repositório e entre nele, para ter a chave pública:
+
+```bash
+git clone https://github.com/cyrillofrancisco30-lgtm/arm-ttk
+cd arm-ttk
+```
+
+2. Baixe o artefato da execução desejada:
+
+```bash
+gh run download <RUN_ID> --repo cyrillofrancisco30-lgtm/arm-ttk -D ./xa-evidence
+```
+
+3. Salve o código abaixo como `verify.py`:
+
+```python
+from pathlib import Path
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+base = Path("./xa-evidence/evidence")
+pub = Ed25519PublicKey.from_public_bytes(
+    bytes.fromhex(Path("keys/ci_ed25519.pub").read_text().strip())
+)
+for arq, src, sigf in [
+    ("manifest.json", base / "evidence/manifest.json", base / "evidence/manifest.sig"),
+    ("evidence_aep.json", base / "xa-trust-verifier/evidence_aep.json", base / "evidence/evidence_aep.sig"),
+]:
+    pub.verify(
+        bytes.fromhex(sigf.read_text().strip()),
+        b"XA-TRUST-EVIDENCE-v1\n" + arq.encode() + b"\n" + src.read_bytes(),
+    )
+    print(arq, "VALIDA")
+```
+
+4. Rode:
+
+```bash
+python3 verify.py
+```
+
+Se os dois arquivos imprimirem `VALIDA`, a evidência foi produzida
+pela chave privada correspondente à chave pública publicada aqui e
+não foi alterada depois de assinada. Alterar um único byte de
+qualquer arquivo faz a verificação falhar com `InvalidSignature`.
+
+O `manifest.json` registra o `ruid` da execução, o ID da run, o SHA
+do commit, o repositório e o horário UTC de geração, e também está
+coberto pela assinatura.
