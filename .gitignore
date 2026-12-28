@@ -3,3 +3,11 @@ bugs/*
 .vs/
 .history/
 *.zip
+
+# XA-TRUST: evidencia baixada e chaves privadas nunca entram
+xa-evidence/
+**/xa-evidence/
+**/keys/*
+!**/keys/*.pub
+*.key
+*_ed25519
