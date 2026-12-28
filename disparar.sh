@@ -19,5 +19,13 @@ gh run download "$RUN_ID" --repo "$REPO" -D ./xa-evidence
 
 echo "4/4 Conferindo assinatura e identidade ..."
 python3 verify.py
-grep -E '"ruid"|"run_id"' xa-evidence/evidence/evidence/manifest.json
+RUID="$RUID" RUN_ID="$RUN_ID" python3 - <<'EOF'
+import json, os, sys
+m = json.load(open("xa-evidence/evidence/evidence/manifest.json"))
+print("ruid:", m.get("ruid"), "| run_id:", m.get("run_id"))
+if m.get("ruid") != os.environ["RUID"] or str(m.get("run_id")) != os.environ["RUN_ID"]:
+    print("IDENTIDADE NAO BATE: esperado", os.environ["RUID"], os.environ["RUN_ID"])
+    sys.exit(1)
+print("identidade confere")
+EOF
 echo "OK: dispatch, execucao, assinatura e identidade amarrados na run $RUN_ID"
