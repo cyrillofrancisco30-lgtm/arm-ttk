@@ -71,6 +71,7 @@ jobs:
           repository: cyrillofrancisco30-lgtm/xa-trust-aep-verifier
           ref: 1ae0581d1823c31693c19f423ea360edccea408d
           path: xa-trust-verifier
+          ssh-key: ${{ secrets.XA_TRUST_DEPLOY_KEY }}
 
       - name: Homologar XA-TRUST Total (AEP)
         run: |
