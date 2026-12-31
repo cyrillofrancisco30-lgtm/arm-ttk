@@ -1,5 +1,7 @@
 # Comece aqui: [confira a prova voce mesmo](VERIFICAR.md)
 
+[![XA-TRUST validation](https://github.com/cyrillofrancisco30-lgtm/arm-ttk/actions/workflows/xa-trust-validation.yml/badge.svg?branch=master)](https://github.com/cyrillofrancisco30-lgtm/arm-ttk/actions/workflows/xa-trust-validation.yml)
+
 Rode python3 verify.py e veja VALIDA ou REJEITADA, sem confiar em ninguem.
 
 ---
