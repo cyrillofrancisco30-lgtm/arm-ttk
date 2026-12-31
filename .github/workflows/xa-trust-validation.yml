@@ -19,14 +19,14 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Pester
         run: ./arm-ttk/GitHubWorkflow/Steps/InstallPester.ps1
       - name: Run Pester
         run: ./arm-ttk/GitHubWorkflow/Steps/RunPester.ps1 -ModulePath ./arm-ttk/arm-ttk.psd1
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pester-results
           path: "*.xml"
