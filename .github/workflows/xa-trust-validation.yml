@@ -3,10 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths: ["arm-ttk/**", "unit-tests/**", ".github/workflows/xa-trust-validation.yml"]
   pull_request:
     branches: [master]
-    paths: ["arm-ttk/**", "unit-tests/**", ".github/workflows/xa-trust-validation.yml"]
 concurrency:
   group: xa-trust-${{ github.ref }}
   cancel-in-progress: true
