@@ -2,6 +2,8 @@
 
 [![XA-TRUST validation](https://github.com/cyrillofrancisco30-lgtm/arm-ttk/actions/workflows/xa-trust-validation.yml/badge.svg?branch=master)](https://github.com/cyrillofrancisco30-lgtm/arm-ttk/actions/workflows/xa-trust-validation.yml)
 
+> **Homologação Técnica Integral v1.0 declarada.** Release `v1.0-homologacao`, commit `89cf2fe`. Critérios, evidências e limites: [HOMOLOGACAO.md](HOMOLOGACAO.md)
+
 Rode python3 verify.py e veja VALIDA ou REJEITADA, sem confiar em ninguem.
 
 ---
