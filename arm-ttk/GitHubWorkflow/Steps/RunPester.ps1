@@ -28,9 +28,10 @@ $result =
     Invoke-Pester -PassThru -Verbose -OutputFile ".\$moduleName.TestResults.xml" -OutputFormat NUnitXml `
         -CodeCoverage "$($importedModule | Split-Path)\*-*.ps1" -CodeCoverageOutputFile ".\$moduleName.Coverage.xml"
 
-"::set-output name=TotalCount::$($result.TotalCount)",
-"::set-output name=PassedCount::$($result.PassedCount)",
-"::set-output name=FailedCount::$($result.FailedCount)" | Out-Host
+"TotalCount=$($result.TotalCount)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+"PassedCount=$($result.PassedCount)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+"FailedCount=$($result.FailedCount)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+if ($result.TotalCount -eq 0) { throw "No tests discovered" }
 if ($result.FailedCount -gt 0) {
     "::debug:: $($result.FailedCount) tests failed"
     foreach ($r in $result.TestResult) {
