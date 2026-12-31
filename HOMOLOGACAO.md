@@ -20,6 +20,7 @@
 | Robustez | Testes negativos aprovados |
 | Reprodutibilidade | Evidências verificáveis independentemente |
 | Congelamento | Release vinculada ao commit homologado |
+| Imutabilidade | Release imutável ativada, immutable: true, tag protegida |
 
 ## Limites expressos
 
