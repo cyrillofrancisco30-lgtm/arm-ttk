@@ -21,3 +21,13 @@ module file: "Should have an EXAMPLE". 61 of 77 .ps1 files under arm-ttk/
 contain no example section, so the upstream suite keeps this documentation
 criterion pending. Pending is neither passed nor failed; it is tracked
 documentation debt, not a functional failure.
+
+## Branch protection (master)
+Ruleset "protect-master" (id 30973996), no bypass actors:
+- Changes only via pull request
+- Required status check: pester (runs on every push/PR, no paths filter)
+- Force push and branch deletion blocked
+Verified both ways: PR #2 merged with pester SUCCESS (mergeStateStatus
+CLEAN); direct push rejected with GH013 rule violations.
+Note: homologation/validate checks do not run on PRs (push/workflow_run
+triggers only), so they are intentionally not required.
