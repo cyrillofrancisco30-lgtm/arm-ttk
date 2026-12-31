@@ -87,7 +87,7 @@ jobs:
           repository: cyrillofrancisco30-lgtm/xa-trust-aep-verifier
           path: aep-verifier
           ref: 1ae0581d1823c31693c19f423ea360edccea408d
-            ssh-key: ${{ secrets.XA_TRUST_DEPLOY_KEY }}
+          ssh-key: ${{ secrets.XA_TRUST_DEPLOY_KEY }}
 
       - name: Verify AEP evidence
         run: |
